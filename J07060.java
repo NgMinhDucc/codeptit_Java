@@ -1,129 +1,121 @@
-import java.io.File;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.Scanner;
-
-class MonThi {
-    private String id;
-    private String name;
-
-    public MonThi(String id, String name, String type) {
-        this.id = id;
-        this.name = name;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-}
-
-class CaThi {
-    private static int ID = 0;
-    private static final String KEY = "C";
-    public static final SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-    private String id;
-    private Date date;
-    private String phongId;
-
-    public CaThi(String date, String time, String phongId) throws ParseException {
-        id = String.format("%s%03d", KEY, ++ID);
-        this.date = formatter.parse(date + " " + time);
-        this.phongId = phongId;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public Date getDate() {
-        return date;
-    }
-
-    public String getPhongId() {
-        return phongId;
-    }
-}
-
-class LichThi implements Comparable<LichThi> {
-    private CaThi caThi;
-    private MonThi monThi;
-    private String groupId;
-    private int numOfSinhViens;
-
-    public LichThi(String groupId, int numOfSinhViens) {
-        this.groupId = groupId;
-        this.numOfSinhViens = numOfSinhViens;
-    }
-
-    public void setCaThi(CaThi caThi) {
-        this.caThi = caThi;
-    }
-
-    public void setMonThi(MonThi monThi) {
-        this.monThi = monThi;
-    }
-
-    @Override
-    public int compareTo(LichThi o) {
-        if (caThi.getDate().getTime() != o.caThi.getDate().getTime())
-            return Long.compare(caThi.getDate().getTime(), o.caThi.getDate().getTime());
-        return caThi.getId().compareTo(o.caThi.getId());
-    }
-
-    @Override
-    public String toString() {
-        return String.format("%s %s %s %s %d", CaThi.formatter.format(caThi.getDate()), caThi.getPhongId(), monThi.getName(), groupId, numOfSinhViens);
-    }
-}
+import java.util.*;
+import java.io.*;
+import java.time.*;
+import java.time.format.*;
 
 public class J07060 {
-    public static void main(String[] args) throws Exception {
-        Scanner sc1 = new Scanner(new File("MONTHI.in"));
-        Scanner sc2 = new Scanner(new File("CATHI.in"));
-        Scanner sc3 = new Scanner(new File("LICHTHI.in"));
-        int n = sc1.nextInt();
-        ArrayList<MonThi> a = new ArrayList<>();
-        for (int i = 0; i < n; ++i) {
-            String id = sc1.next();
-            sc1.nextLine();
-            String name = sc1.nextLine();
-            String type = sc1.nextLine();
-            a.add(new MonThi(id, name, type));
-        }
-        int m = sc2.nextInt();
-        ArrayList<CaThi> b = new ArrayList<>();
-        for (int i = 0; i < m; ++i) b.add(new CaThi(sc2.next(), sc2.next(), sc2.next()));
-        int k = sc3.nextInt();
-        ArrayList<LichThi> c = new ArrayList<>();
-        for (int i = 0; i < k; ++i) {
-            String caThiId = sc3.next();
-            String monThiId = sc3.next();
-            String groupId = sc3.next();
-            int numOfSinhViens = sc3.nextInt();
-            LichThi d = new LichThi(groupId, numOfSinhViens);
-            for (CaThi x : b)
-                if (x.getId().equals(caThiId)) {
-                    d.setCaThi(x);
-                    break;
-                }
-            for (MonThi x : a)
-                if (x.getId().equals(monThiId)) {
-                    d.setMonThi(x);
-                    break;
-                }
-            c.add(d);
-        }
-        Collections.sort(c);
-        for (LichThi x : c) System.out.println(x);
-        sc1.close();
-        sc2.close();
-        sc3.close();
-    }
+	public static class MT {
+		String ma, ten, ht;
+
+		public MT(String ma, String ten, String ht) {
+			this.ma = ma;
+			this.ten = ten;
+			this.ht = ht;
+		}
+
+		public String getTen() {
+			return this.ten;
+		}
+	}
+
+	public static class CT {
+		static int i = 1;
+		static DateTimeFormatter date = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+		static DateTimeFormatter time = DateTimeFormatter.ofPattern("HH:mm");
+
+		String ma, phong;
+		LocalDate ngay;
+		LocalTime gio;
+
+		public CT(String ngay, String gio, String phong) {
+			this.ma = String.format("C%03d", i++);
+			this.ngay = LocalDate.parse(ngay, date);
+			this.gio = LocalTime.parse(gio, time);
+			this.phong = phong;
+		}
+
+		public String getNgay() {
+			return this.ngay.format(date);
+		}
+
+		public String getGio() {
+			return this.gio.format(time);
+		}
+
+		public String getPhong() {
+			return this.phong;
+		}
+	}
+
+	public static class LT implements Comparable<LT> {
+		String nt, gt, mc, mm, mn, mp, tm;
+		long sv;
+
+		public LT(String mc, String mm, String mn, long sv) {
+			this.mc = mc;
+			this.mm = mm;
+			this.mn = mn;
+			this.sv = sv;
+		}
+
+		@Override
+		public int compareTo(LT other) {
+			if (this.nt.compareTo(other.nt) == 0) {
+				if (this.gt.compareTo(other.gt) == 0) 
+					return this.mc.compareTo(other.mc);
+				return this.gt.compareTo(other.gt);
+			}
+			return this.nt.compareTo(other.nt);
+		}
+
+		@Override
+		public String toString() {
+			return String.format("%s %s %s %s %s %d", this.nt, this.gt, this.mp, this.tm, this.mn, this.sv);
+		}
+	}
+	public static void main(String[] args) throws Exception {
+		Scanner sc1 = new Scanner(new File("MONTHI.in"));
+		Scanner sc2 = new Scanner(new File("CATHI.in"));
+		Scanner sc3 = new Scanner(new File("LICHTHI.in"));
+
+		int n = sc1.nextInt();
+		LinkedHashMap<String, MT> mt = new LinkedHashMap<>();
+		for (int i = 0; i < n; i++) {
+			String ma = sc1.next();
+			sc1.nextLine();
+			String ten = sc1.nextLine(), ht = sc1.nextLine();
+			mt.put(ma, new MT(ma, ten, ht));
+		}
+
+		int m = sc2.nextInt();
+		LinkedHashMap<String, CT> ct = new LinkedHashMap<>();
+		for (int i = 0; i < m; i++) {
+			String ngay = sc2.next(), gio = sc2.next(), phong = sc2.next();
+			CT c = new CT(ngay, gio, phong);
+			ct.put(c.ma, c);
+		}
+
+		int p = sc3.nextInt();
+		ArrayList<LT> lt = new ArrayList<>();
+		for (int i = 0; i < p; i++) {
+			String mc = sc3.next(), mm = sc3.next(), mn = sc3.next();
+			long sv = sc3.nextLong();
+
+			LT l = new LT(mc, mm, mn, sv);
+			l.nt = ct.get(l.mc).getNgay();
+			l.gt = ct.get(l.mc).getGio();
+			l.mp = ct.get(l.mc).getPhong();
+			l.tm = mt.get(l.mm).getTen();
+			lt.add(l);
+		}
+		Collections.sort(lt);
+
+		for (LT x : lt) {
+			System.out.println(x);
+		}
+
+		sc1.close();
+		sc2.close();
+		sc3.close();
+	}
 }
